@@ -1,10 +1,11 @@
-﻿namespace MaiereanLorenaLab7
+﻿namespace MaiereanLorenaLab7;
+
+public partial class AppShell : Shell
 {
-    public partial class AppShell : Shell
+    public AppShell()
     {
-        public AppShell()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
+
+        Routing.RegisterRoute(nameof(ListPage), typeof(ListPage));
     }
 }
