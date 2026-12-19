@@ -5,38 +5,34 @@ namespace MaiereanLorenaLab7;
 
 public partial class ListEntryPage : ContentPage
 {
-    readonly ShoppingListDatabase database;
+    readonly IShopListService service;
 
-    public ListEntryPage(ShoppingListDatabase database)
+    public ListEntryPage(IShopListService service)
     {
         InitializeComponent();
-        this.database = database;
+        this.service = service;
     }
 
     protected override async void OnAppearing()
     {
         base.OnAppearing();
 
-        await LoadShopListsAsync(searchBar.Text);
-    }
-
-    async Task LoadShopListsAsync(string? text)
-    {
-        if (string.IsNullOrWhiteSpace(text))
+        if (Connectivity.Current.NetworkAccess != NetworkAccess.Internet)
         {
-            collectionView.ItemsSource =
-                await database.GetShopListsAsync();
+            await DisplayAlertAsync("Fără conexiune",
+                "Verificați conexiunea la internet.", "OK");
+            return;
         }
-        else
-        {
-            collectionView.ItemsSource =
-                await database.SearchShopListsAsync(text);
-        }
-    }
 
-    async void OnSearchTextChanged(object? sender, TextChangedEventArgs e)
-    {
-        await LoadShopListsAsync(e.NewTextValue);
+        try
+        {
+            collectionView.ItemsSource = await service.GetShopListsAsync();
+        }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException)
+        {
+            await DisplayAlertAsync("Eroare",
+                $"Listele nu au putut fi încărcate: {ex.Message}", "OK");
+        }
     }
 
     async void OnShopListAddedClicked(object? sender, EventArgs e)
@@ -48,8 +44,7 @@ public partial class ListEntryPage : ContentPage
             });
     }
 
-    async void OnSelectionChanged(object? sender,
-                                  SelectionChangedEventArgs e)
+    async void OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (e.CurrentSelection.FirstOrDefault() is not ShopList slist)
             return;
@@ -61,5 +56,52 @@ public partial class ListEntryPage : ContentPage
             {
                 ["ShopList"] = slist
             });
+    }
+    async void OnSearchTextChanged(object? sender, TextChangedEventArgs e)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(e.NewTextValue))
+            {
+                collectionView.ItemsSource =
+                    await service.GetShopListsAsync();
+            }
+            else
+            {
+                collectionView.ItemsSource =
+                    await service.SearchShopListsAsync(e.NewTextValue);
+            }
+        }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException)
+        {
+            await DisplayAlertAsync("Eroare",
+                $"Căutarea nu a putut fi efectuată: {ex.Message}", "OK");
+        }
+    }
+    async void OnRefreshing(object? sender, EventArgs e)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(searchBar.Text))
+            {
+                collectionView.ItemsSource =
+                    await service.GetShopListsAsync();
+            }
+            else
+            {
+                collectionView.ItemsSource =
+                    await service.SearchShopListsAsync(searchBar.Text);
+            }
+        }
+        catch (Exception ex) when (ex is HttpRequestException
+                                   or OperationCanceledException)
+        {
+            await DisplayAlertAsync("Eroare",
+                $"Listele nu au putut fi încărcate: {ex.Message}", "OK");
+        }
+        finally
+        {
+            refreshView.IsRefreshing = false;
+        }
     }
 }

@@ -1,0 +1,93 @@
+@ShoppingListAPI_HostAddress = http://localhost:5035
+
+GET {{ShoppingListAPI_HostAddress}}/api/shoplists
+Accept: application/json
+
+###
+
+POST {{ShoppingListAPI_HostAddress}}/api/shoplists
+Content-Type: application/json
+
+{
+    "description": "Cumpărături weekend",
+    "date": "2026-12-19T10:00:00"
+}
+
+###
+
+PUT {{ShoppingListAPI_HostAddress}}/api/shoplists/2
+Content-Type: application/json
+
+{
+    "id": 2,
+    "description": "Cumpărături weekend (modificat)",
+    "date": "2026-12-19T10:00:00"
+}
+
+###
+
+DELETE {{ShoppingListAPI_HostAddress}}/api/shoplists/2
+
+###
+
+POST {{ShoppingListAPI_HostAddress}}/api/shoplists
+Content-Type: application/json
+
+{
+    "description": "",
+    "date": "2026-12-19T10:00:00"
+}
+###
+
+POST {{ShoppingListAPI_HostAddress}}/api/shoplists
+Content-Type: application/json
+
+{
+    "description": "Lapte, ouă și pâine",
+    "date": "2026-12-20T10:00:00"
+}
+
+###
+
+POST {{ShoppingListAPI_HostAddress}}/api/shoplists
+Content-Type: application/json
+
+{
+    "description": "Produse pentru casă",
+    "date": "2026-12-21T10:00:00"
+}
+###
+
+GET {{ShoppingListAPI_HostAddress}}/api/shoplists/search?text=lapte
+Accept: application/json
+
+ ###
+
+POST {{ShoppingListAPI_HostAddress}}/api/shoplists
+Content-Type: application/json
+
+{
+    "description": "Cumpărături weekend",
+    "date": "2026-12-19T10:00:00"
+}
+
+###
+
+PUT {{ShoppingListAPI_HostAddress}}/api/shoplists/3
+Content-Type: application/json
+
+{
+    "id": 3,
+    "description": "Cumpărături weekend",
+    "date": "2026-12-20T10:00:00"
+}
+
+###
+
+POST {{ShoppingListAPI_HostAddress}}/api/shoplists
+Content-Type: application/json
+
+{
+    "description": "Test Refresh",
+    "date": "2026-12-19T15:00:00"
+}
